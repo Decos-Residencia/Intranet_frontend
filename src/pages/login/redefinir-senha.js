@@ -8,7 +8,7 @@
   const { icon, logo } = UI;
 
   const REGRAS = [
-    ["len", "Pelo menos 8 caracteres"],
+    ...UI.REGRAS_SENHA,
     ["eq", "Confirmação igual à nova senha"],
   ];
 
@@ -80,10 +80,8 @@
     const f = document.getElementById("form-redefinir-senha");
     if (!f) return;
     const v = (id) => document.getElementById(id).value;
-    const bytes = (s) => new TextEncoder().encode(s).length;
     const regras = () => ({
-      len: v("rs-nova").length >= 8,
-      max: bytes(v("rs-nova")) <= 72,
+      ...UI.regrasSenha(v("rs-nova")),
       eq: !!v("rs-nova") && v("rs-nova") === v("rs-conf"),
     });
     const pintar = () => {
@@ -101,8 +99,8 @@
       e.preventDefault();
       if (!prova) { App.toast("Link inválido. Solicite uma nova recuperação."); return; }
       const r = regras();
-      if (!r.len) { App.toast("A nova senha deve ter pelo menos 8 caracteres."); return; }
-      if (!r.max) { App.toast("A nova senha deve ter no máximo 72 bytes."); return; }
+      const falta = UI.faltaNaSenha(v("rs-nova"));
+      if (falta) { App.toast(falta); return; }
       if (!r.eq) { App.toast("A confirmação não confere com a nova senha."); return; }
       const button = f.querySelector('button[type="submit"]');
       button.disabled = true;

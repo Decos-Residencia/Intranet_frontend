@@ -136,18 +136,26 @@
     if (!u) { App.toast("Usuário não encontrado"); return; }
     App.openPanel("Redefinir senha", `<form data-form="senha" data-id="${UI.esc(u.id)}" class="space-y-4" autocomplete="off">
       <p class="text-sm text-slate-500 dark:text-slate-400">Defina uma nova senha para <b>${UI.esc(u.nome)}</b> (${UI.esc(u.email)}). A senha atual não pode ser exibida. A nova senha será <b>temporária</b>: informe-a ao colaborador, que precisará definir a própria senha no próximo acesso. As sessões abertas dele serão encerradas.</p>
-      ${fld("NOVA SENHA", `<input name="senha" type="password" class="field-input" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">`)}
-      ${fld("CONFIRMAR NOVA SENHA", `<input name="confirmacao" type="password" class="field-input" required minlength="8" maxlength="72" autocomplete="new-password">`)}
+      ${fld("NOVA SENHA", `<input name="senha" type="password" class="field-input" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" aria-describedby="fp-senha-regras">`)}
+      ${fld("CONFIRMAR NOVA SENHA", `<input name="confirmacao" type="password" class="field-input" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Repita a nova senha">`)}
+      <div id="fp-senha-regras"><p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">A senha precisa ter:</p>
+        <ul class="text-xs space-y-1">${REGRAS_PAINEL.map(([k, t]) => `<li data-regra="${k}" class="text-slate-400">• ${t}</li>`).join("")}</ul></div>
       <button type="submit" class="btn-crimson w-full py-3">Redefinir senha</button>
     </form>`);
+    const f = document.querySelector('#side-panel form[data-form="senha"]');
+    f?.addEventListener("input", () => {
+      const r = { ...UI.regrasSenha(f.elements.senha.value), eq: !!f.elements.senha.value && f.elements.senha.value === f.elements.confirmacao.value };
+      f.querySelectorAll("[data-regra]").forEach((li) => { li.className = r[li.dataset.regra] ? "text-green-600 dark:text-green-400" : "text-slate-400"; });
+    });
   }
+  const REGRAS_PAINEL = [...UI.REGRAS_SENHA, ["eq", "Confirmação igual à nova senha"]];
 
   async function submitSenha(f, v) {
     const u = App.findItem("usuarios", f.dataset.id);
     if (!u) { App.toast("Usuário não encontrado"); return false; }
     const senha = v.senha || "";
-    if (senha.length < 8) { App.toast("A nova senha deve ter pelo menos 8 caracteres."); return false; }
-    if (new TextEncoder().encode(senha).length > 72) { App.toast("A nova senha deve ter no máximo 72 bytes."); return false; }
+    const falta = UI.faltaNaSenha(senha);
+    if (falta) { App.toast(falta); return false; }
     if (senha !== v.confirmacao) { App.toast("A confirmação não confere com a nova senha."); return false; }
     await Services.usuarios.update(u.apiId, { senha });
     f.elements.senha.value = ""; f.elements.confirmacao.value = ""; // não fica no DOM

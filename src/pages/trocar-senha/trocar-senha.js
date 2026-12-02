@@ -9,7 +9,7 @@
   const { icon, logo } = UI;
 
   const REGRAS = [
-    ["len", "Pelo menos 8 caracteres"],
+    ...UI.REGRAS_SENHA,
     ["max", "No máximo 72 bytes (cerca de 72 caracteres sem acento)"],
     ["dif", "Diferente da senha atual"],
     ["eq", "Confirmação igual à nova senha"],
@@ -56,10 +56,8 @@
     const f = document.getElementById("form-trocar-senha");
     if (!f) return;
     const v = (id) => document.getElementById(id).value;
-    const bytes = (s) => new TextEncoder().encode(s).length;
     const regras = () => ({
-      len: v("ts-nova").length >= 8,
-      max: bytes(v("ts-nova")) <= 72,
+      ...UI.regrasSenha(v("ts-nova")),
       dif: !!v("ts-nova") && v("ts-nova") !== v("ts-atual"),
       eq: !!v("ts-nova") && v("ts-nova") === v("ts-conf"),
     });
@@ -76,8 +74,8 @@
       e.preventDefault();
       if (!v("ts-atual")) { App.toast("Informe a senha atual."); return; }
       const r = regras();
-      if (!r.len) { App.toast("A nova senha deve ter pelo menos 8 caracteres."); return; }
-      if (!r.max) { App.toast("A nova senha deve ter no máximo 72 bytes."); return; }
+      const falta = UI.faltaNaSenha(v("ts-nova"));
+      if (falta) { App.toast(falta); return; }
       if (!r.dif) { App.toast("A nova senha deve ser diferente da atual."); return; }
       if (!r.eq) { App.toast("A confirmação não confere com a nova senha."); return; }
       const botao = f.querySelector('button[type="submit"]');

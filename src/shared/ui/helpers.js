@@ -79,5 +79,33 @@
       : `<span class="read-state read-state-new"><span class="read-dot" aria-hidden="true"></span>Não lido</span>`;
   }
 
-  Object.assign(UI, { iniciais, foto, fotoPadrao, esc, saudacao, tone, catLabel, CAT_FILTRO, badge, breadcrumb, estadoLeitura });
+  // Regras da senha, iguais às do servidor (validate_password em app/core/security.py). Cada tela
+  // mostra a lista e pinta de verde o que já foi cumprido enquanto a pessoa digita.
+  const REGRAS_SENHA = [
+    ["len", "Pelo menos 8 caracteres"],
+    ["mai", "Uma letra maiúscula (A-Z)"],
+    ["min", "Uma letra minúscula (a-z)"],
+    ["num", "Um número (0-9)"],
+    ["esp", "Um caractere especial (ex.: ! @ # $ %)"],
+  ];
+  function regrasSenha(s) {
+    s = String(s || "");
+    return {
+      len: s.length >= 8,
+      max: new TextEncoder().encode(s).length <= 72,
+      mai: /[A-Z]/.test(s),
+      min: /[a-z]/.test(s),
+      num: /\d/.test(s),
+      esp: /[^A-Za-z0-9]/.test(s),
+    };
+  }
+  // Primeira regra de força não cumprida (texto para o toast), ou "" se a senha está ok.
+  function faltaNaSenha(s) {
+    const r = regrasSenha(s);
+    if (!r.max) return "A nova senha deve ter no máximo 72 bytes.";
+    const falta = REGRAS_SENHA.find(([k]) => !r[k]);
+    return falta ? `A nova senha precisa de: ${falta[1][0].toLowerCase()}${falta[1].slice(1)}.` : "";
+  }
+
+  Object.assign(UI, { iniciais, foto, fotoPadrao, esc, saudacao, tone, catLabel, CAT_FILTRO, badge, breadcrumb, estadoLeitura, REGRAS_SENHA, regrasSenha, faltaNaSenha });
 })();
