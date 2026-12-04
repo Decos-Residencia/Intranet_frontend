@@ -4,3 +4,10 @@ node_modules/
 *.log
 .env
 .env.*
+
+# Suíte E2E (specs/005)
+e2e/.venv/
+e2e/relatorios/
+__pycache__/
+*.pyc
+.pytest_cache/
