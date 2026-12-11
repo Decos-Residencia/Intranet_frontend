@@ -25,6 +25,7 @@ Só entra aqui o que foi reproduzido duas vezes e conferido como problema do pro
 | D-016 | 2 (Firefox) | baixa | Aviso "Sua sessão expirou" é trocado na hora por "Essa área é para colaboradores" | corrigido (006) |
 | D-017 | 11 → 8 | média | Texto ampliado (125–200%) faz a tela rolar para o lado no celular | corrigido (006) |
 | D-018 | 12 | baixa | Campo de busca passa da borda da caixa (largura varia com a fonte) | corrigido (006) |
+| D-019 | 12 (Safari) | baixa | Na Agenda, o formulário desce 8 px em dias com nome longo (contador vazio quebra de linha) | corrigido (006) |
 
 <!-- Detalhe de cada defeito abaixo: passos, esperado, obtido, evidência. -->
 
@@ -196,6 +197,13 @@ Só entra aqui o que foi reproduzido duas vezes e conferido como problema do pro
 - **Causa**: nas buscas de largura fixa (`.search-box w-48`…`w-64`), o `<input>` é item flex com `min-width:auto` e não encolhe abaixo da largura natural (~20 caracteres).
 - **Correção**: `.search-box input{ min-width:0; }` em `src/styles/layout/topbar.css`; a comparação passou 3× seguidas sem nova tentativa.
 
+## D-019 — Espaço da Agenda muda conforme o dia
+
+- **Parte / cenário**: 12 · `test_igual_a_referencia[colaborador-#/agenda-celular-*]` no WebKit, rodada de 2026-12-10.
+- **Severidade**: baixa — o formulário de nova tarefa desce 8 px em dias como "Hoje · Quinta-feira, 10 de dezembro" e volta em dias de nome curto.
+- **Causa**: no cabeçalho do dia (`flex flex-wrap gap-2`), o contador `#ag-progresso` vazio quebra para a segunda linha quando o título é longo; vazio, ele não tem altura, mas o espaço entre linhas do `gap` (8 px) continua.
+- **Correção**: `gap-x-2` (só espaço entre colunas) em `src/pages/agenda/agenda.js`; o contador continua no DOM, para o leitor de tela anunciar o progresso. O teste visual passa a mascarar a data de hoje (`#ag-titulo`, `#ag-data`).
+
 ## Correções da spec 006 (2026-12-04)
 
-Os defeitos de frontend D-001 a D-003, D-005, D-006 e D-008 a D-018 foram corrigidos; o D-007 foi corrigido em parte no branch `006-correcoes-front`; cada teste `xfail` virou teste normal. **D-004 (backend) continua aberto** — fora do escopo do frontend por decisão do responsável. Sobre o D-007: primeira pintura no celular caiu de ~8 s para ~2,3 s e o Lighthouse (celular) subiu de 43–58 para 82–100 em desempenho (medição final; 98–100 em acessibilidade, boas práticas e SEO); o restante depende de empacotar os 106 scripts, o que exige uma etapa de build (recomendação, decisão de arquitetura).
+Os defeitos de frontend D-001 a D-003, D-005, D-006 e D-008 a D-019 foram corrigidos; o D-007 foi corrigido em parte no branch `006-correcoes-front`; cada teste `xfail` virou teste normal. **D-004 (backend) continua aberto** — fora do escopo do frontend por decisão do responsável. Sobre o D-007: primeira pintura no celular caiu de ~8 s para ~2,3 s e o Lighthouse (celular) subiu de 43–58 para 82–100 em desempenho (medição final; 98–100 em acessibilidade, boas práticas e SEO); o restante depende de empacotar os 106 scripts, o que exige uma etapa de build (recomendação, decisão de arquitetura).

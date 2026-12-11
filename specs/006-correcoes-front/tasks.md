@@ -95,6 +95,7 @@ description: "Tarefas da spec 006 — correções do frontend e rodada ampliada"
 - [X] T030 [P] [US5] `e2e/lighthouse.sh` (perfil com sessão + telas públicas e logadas; JSON e resumo em `e2e/relatorios/lighthouse/`)
 - [X] T031 [US5] Rodar partes 1–12 no Chromium (exploratório com 2 000 ações por perfil), Firefox e WebKit; Lighthouse; registrar qualquer defeito novo (D-013…) e corrigir os de frontend com severidade ≥ média
 - [X] T035 [US5] D-017: texto ampliado sem rolagem lateral (`src/styles/base/acessibilidade.css`) + `test_texto_ampliado_sem_rolagem_lateral` (parte 8); o exploratório passa a restaurar as preferências da conta e a suíte recusa começar com a conta ADMIN alterada; D-018 (`.search-box input{min-width:0}`)
+- [X] T036 [US5] Rodada Firefox/WebKit após D-017/D-018: D-019 (`gap-x-2` no cabeçalho do dia em `src/pages/agenda/agenda.js`); comparação CSS estático × CDN com movimento reduzido (o carrossel trocava de slide em momentos diferentes); referências visuais do Firefox e do WebKit refeitas
 - [ ] T032 [US5] Aprovar a referência visual final (após as correções visuais D-008/D-012/D-005) com o responsável
 
 ---
