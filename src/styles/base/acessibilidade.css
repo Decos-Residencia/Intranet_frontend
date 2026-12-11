@@ -24,6 +24,25 @@ html[data-texto="200"]{ font-size:200%; }
 /* Com texto grande, a barra lateral vira gaveta mais cedo e a busca do topo some (sem rolagem lateral). */
 html[data-texto="150"] .content, html[data-texto="175"] .content, html[data-texto="200"] .content{ padding:1rem; }
 html:is([data-texto="175"], [data-texto="200"]) .topbar-search{ display:none; }
+/* no celular o título do topo viraria uma letra só; a tela já tem o título no conteúdo (o leitor de tela continua lendo) */
+@media (max-width:640px){ html:is([data-texto="175"], [data-texto="200"]) .topbar > h1{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; } }
+/* Texto ampliado sem rolagem lateral (WCAG 1.4.10, D-017): com o rem maior, larguras fixas (busca, select, botões)
+   passariam da tela; viram limite máximo, e as linhas de filtros, abas e cabeçalhos quebram em vez de empurrar a página. */
+html[data-texto] :is(.content, .panel-content){ overflow-wrap:anywhere; }
+html[data-texto] :is(.content, .panel-content) :is(h1, h2, h3){ hyphens:auto; }  /* "Comunica-dos" em vez de "Comunicado/s" onde houver dicionário */
+html[data-texto] :is(.content, .panel-content) :is(.search-box, .faq-search, input, select, textarea, a, button){ max-width:100%; }
+html[data-texto] :is(.content, .panel-content) .flex:not(.flex-col):not(.flex-nowrap):not(button):not(a){ flex-wrap:wrap; }
+/* item de flex/grid encolhe abaixo do conteúdo (sem isso, "w-56" e selects longos não respeitam o max-width) */
+html[data-texto] :is(.content, .panel-content) :is(.flex, .inline-flex, .grid, .theme-grid) > :not(svg){ min-width:0; }
+html[data-texto] :is(.content, .panel-content) :is(.chip, .badge, .btn-white, .btn-outline, .btn-wine, .btn-crimson){ white-space:normal; }
+html[data-texto] .faq-search input{ min-width:0; }
+html[data-texto] .ev-mini-grade{ grid-template-columns:repeat(7, minmax(0, 2rem)); }
+html[data-texto] #ev-mini .cal-day{ width:100%; height:auto; aspect-ratio:1; }
+html[data-texto] .ev-camada{ flex-wrap:wrap; }
+/* grupos de botões de ação ("shrink-0" ao lado do texto) quebram em mais de uma linha */
+html[data-texto] :is(.content, .panel-content) .shrink-0:has(> :is(button, a) + :is(button, a)){ flex-shrink:1; }
+html[data-texto] .fab-item{ overflow-wrap:anywhere; }
+html[data-texto] .fab-item > :not(.qa-icon){ min-width:0; }
 
 /* ---------- Escala da interface: alvos de toque e espaçamentos maiores ---------- */
 html[data-escala="confortavel"]{ --alvo:2.9rem; }

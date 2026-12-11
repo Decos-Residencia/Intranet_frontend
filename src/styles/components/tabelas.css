@@ -1,6 +1,9 @@
 /* Tabelas das telas de listagem (usuários, diretório, chamados, avisos, documentos, eventos, avaliações) */
 .content .card > table, .content .card.overflow-x-auto > table{ width:100%; border-collapse:collapse; }
 .content .card.overflow-x-auto{ scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+/* Âncora dos textos .sr-only (position:absolute) da tabela: sem ela, eles escapam do corte da rolagem e
+   alargam a página inteira no celular (D-013). */
+.content .overflow-x-auto:has(> table){ position:relative; }
 .content table th{ padding:.85rem .75rem; white-space:nowrap; letter-spacing:.04em; vertical-align:middle; }
 .content table td{ padding:.8rem .75rem; vertical-align:middle; }
 .content table th:first-child, .content table td:first-child{ padding-left:1rem; }

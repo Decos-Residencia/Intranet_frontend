@@ -78,13 +78,14 @@
           <div class="ev-slide-acoes">${acaoSlide(e)}<a href="#/eventos/${e.id}" class="btn-outline-white">Ver detalhes</a></div>
         </div>
       </article>`).join("");
+    // Nos controles, "pausar" vem primeiro: não fica embaixo do botão flutuante, que ocupa o canto direito (D-012).
     return `<section class="ev-carrossel" data-carrossel aria-roledescription="carrossel" aria-label="Eventos disponíveis">
       <div class="ev-carrossel-janela"><div class="ev-carrossel-trilho" data-carrossel-trilho>${slides}</div></div>
       ${lista.length > 1 ? `<div class="ev-carrossel-controles">
+        <button type="button" class="ev-carrossel-btn" data-carrossel-pausa></button>
         <button type="button" class="ev-carrossel-btn" data-carrossel-ant aria-label="Evento anterior">${icon("chevron-left", "w-5 h-5")}</button>
         <div class="ev-carrossel-pontos" data-carrossel-pontos></div>
         <button type="button" class="ev-carrossel-btn" data-carrossel-prox aria-label="Próximo evento">${icon("chevron-right", "w-5 h-5")}</button>
-        <button type="button" class="ev-carrossel-btn" data-carrossel-pausa></button>
       </div>` : ""}
     </section>`;
   }

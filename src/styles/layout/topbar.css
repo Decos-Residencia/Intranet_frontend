@@ -1,6 +1,8 @@
 /* Topbar */
 /* ---------- Topbar ---------- */
 .search-box{ display:flex; align-items:center; gap:.5rem; background:var(--surface-strong); border:1px solid var(--border); border-radius:999px; padding:.5rem 1rem; min-height:2.5rem; }
+/* o campo ocupa só o espaço da caixa (sem isso ele mantém a largura de ~20 caracteres e passa da borda) */
+.search-box input{ min-width:0; }
 .search-box:focus-within{ border-color:var(--focus); box-shadow:0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent); }
 .topbar-search{ position:relative; }
 .search-preview{ position:absolute; top:calc(100% + .55rem); left:0; right:0; z-index:80; max-height:min(70vh,520px); overflow:auto;

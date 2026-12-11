@@ -10,3 +10,4 @@
 .pg{ min-width:38px; padding:.4rem .8rem; border-radius:.55rem; font-size:.8rem; font-weight:700; color:var(--muted); border:1px solid var(--border); background:var(--card); }
 .pg-active{ background:var(--wine); color:#fff; border-color:var(--wine); }
 .pg-crimson{ background:var(--crimson); color:#fff; border-color:var(--crimson); }
+.pg:disabled{ opacity:.45; cursor:not-allowed; }

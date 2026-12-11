@@ -47,15 +47,19 @@
 
       const pager = cfg.pagerId && document.getElementById(cfg.pagerId);
       if (pager) {
-        let h = `<button class="pg" data-pg="prev">Anterior</button>`;
-        for (let p = 1; p <= pages; p++) h += `<button class="pg ${p === page ? (cfg.crimson ? "pg-crimson" : "pg-active") : ""}" data-pg="${p}">${p}</button>`;
-        h += `<button class="pg" data-pg="next">Próximo</button>`;
-        pager.innerHTML = h;
+        // Formato compacto (igual às listas paginadas pelo servidor): a largura não cresce com o número de
+        // páginas, então cabe no celular mesmo com centenas de itens (D-005).
+        const primeira = page <= 1, ultima = page >= pages;
+        pager.classList.add("flex-wrap");
+        pager.innerHTML = pages > 1 ? `
+          <button class="pg" data-pg="first" ${primeira ? "disabled" : ""} aria-label="Primeira página">«</button>
+          <button class="pg" data-pg="prev" ${primeira ? "disabled" : ""}>Anterior</button>
+          <span class="pg ${cfg.crimson ? "pg-crimson" : "pg-active"}" aria-current="page" aria-label="Página ${page} de ${pages}">${page} / ${pages}</span>
+          <button class="pg" data-pg="next" ${ultima ? "disabled" : ""}>Próximo</button>
+          <button class="pg" data-pg="last" ${ultima ? "disabled" : ""} aria-label="Última página">»</button>` : "";
         pager.querySelectorAll("[data-pg]").forEach((b) => b.addEventListener("click", () => {
           const v = b.dataset.pg;
-          if (v === "prev") page = Math.max(1, page - 1);
-          else if (v === "next") page = Math.min(pages, page + 1);
-          else page = +v;
+          page = v === "first" ? 1 : v === "last" ? pages : v === "prev" ? Math.max(1, page - 1) : Math.min(pages, page + 1);
           render();
         }));
       }
