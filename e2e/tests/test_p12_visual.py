@@ -95,7 +95,8 @@ def test_igual_a_referencia(abrir, request, admin_api, colaborador, perfil, rota
     mascaras = [pg.locator(s) for s in ("img", ".ev-carrossel", "#app table tbody", "#app ul", "#app ol", "time", ".badge",
                                          "#painel-resumo", "[aria-live]", "header .avatar-soft", "#toast", ".painel-conta", "#ch-stats", "[data-action=open-notif] span",
                                          ".painel-progresso", "[data-filter] span", ".painel-item",
-                                         ".card .text-3xl + span", ".card .text-3xl", ".nav-count")]
+                                         ".card .text-3xl + span", ".card .text-3xl", ".nav-count",
+                                         "#ag-titulo", "#ag-data")]  # dia de hoje na Agenda
     imagem = pg.screenshot(full_page=False, animations="disabled", mask=mascaras, mask_color="#888888")
     motor = request.config.getoption("--navegador")
     arq = REFERENCIA / motor / f"{perfil}_{nome_arquivo(rota)}_{tamanho}_{tema}.png"
@@ -133,6 +134,8 @@ def test_css_estatico_igual_a_cdn(abrir, admin_api, colaborador, request, perfil
     usar_cdn(cdn)
     falhas = []
     for pg in (estatico, cdn):
+        # sem troca automática do carrossel: ela avança em momentos diferentes nas duas páginas e só muda o slide visível
+        pg.emulate_media(reduced_motion="reduce")
         _abrir_sessao(pg, tokens)
         pg.evaluate("t => { App.state.theme = t; App.applyTheme(); }", tema)
     for rota in rotas:
