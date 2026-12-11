@@ -42,8 +42,9 @@ inclua o domínio do frontend em `CORS_ORIGINS` no backend e ajuste `connect-src
 
 Comportamento em produção: o timeout de API sobe para 60 s e o login "acorda" o backend
 gratuito do Render ao abrir. Nada de segredo fica no frontend; `apiBaseUrl` é público.
-O Tailwind ainda vem do CDN (`cdn.tailwindcss.com`), que a própria Tailwind não recomenda
-para produção; trocar exigiria uma etapa de build.
+O CSS do Tailwind é gerado e versionado em `assets/css/tailwind.css` (config em `tailwind.config.js`), sem
+etapa de build na Vercel e sem depender de CDN externa. Usou uma classe do Tailwind que ainda não existia no
+código? Rode `scripts/gerar-css.sh` (precisa de Node) e versione o CSS gerado.
 
 ## Sessão e papéis de acesso
 
@@ -118,7 +119,7 @@ Organização **por responsabilidade e por tela**, inspirada no
 camadas **abaixo** dela, e cada tela vive no seu próprio arquivo.
 
 ```
-index.html                  # entrada: Tailwind (CDN), fonte, CSS e scripts em ordem
+index.html                  # entrada: fonte, CSS (projeto + Tailwind gerado) e scripts em ordem
 assets/img/                 # imagens estáticas do site
 src/
   app/                      # ── camada de aplicação (liga tudo)
