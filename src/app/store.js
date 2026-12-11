@@ -146,9 +146,11 @@
   }
 
   let expiring = false;
+  let expirouEm = 0; // o aviso de sessão expirada não pode ser trocado pelo de "área para colaboradores" (D-016)
   function expireSession(message) {
     if (expiring || (!state.auth && !App.API.getToken())) return;
     expiring = true;
+    expirouEm = Date.now();
     try {
       clearSession();
       App.closePanel?.(); App.closeModal?.();
@@ -234,7 +236,8 @@
   // Link para área restrita aberto sem login: mostra a Inicial e, se a pessoa entrar, leva até lá.
   function guardarDestino(hash) {
     try { if (hash && hash !== "#/login") sessionStorage.setItem(VOLTAR, hash); } catch (_) { /* sem armazenamento */ }
-    App.toast?.("Essa área é para colaboradores. Use “Entrar” no topo para acessar.");
+    // Logo depois de a sessão expirar, quem estava logado precisa ler por que saiu, não que a área é restrita.
+    if (Date.now() - expirouEm > 4000) App.toast?.("Essa área é para colaboradores. Use “Entrar” no topo para acessar.");
     location.hash = "#/dashboard";
   }
   function destinoAposLogin() {
