@@ -22,7 +22,8 @@ API = os.environ.get("E2E_API_URL", "http://localhost:8000")
 BACKEND = Path(os.environ.get("INTRANET_BACKEND", AQUI.parent.parent / "Intranet_backend")).resolve()
 TAMANHOS = {"desktop": {"width": 1366, "height": 860}, "celular": {"width": 412, "height": 860}}
 PARTES = {1: "Visitante e guarda de rotas", 2: "Autenticação e senha forte", 3: "Navegação e permissões por perfil",
-          4: "Conteúdo institucional", 5: "Área pessoal", 6: "Chamados", 7: "Administração", 8: "Qualidade transversal"}
+          4: "Conteúdo institucional", 5: "Área pessoal", 6: "Chamados", 7: "Administração", 8: "Qualidade transversal",
+          9: "Acessibilidade (axe-core)", 10: "Rede ruim e falhas", 11: "Exploratório", 12: "Visual"}
 
 # Console do navegador: o que não é defeito do produto.
 CONSOLE_PERMITIDO = [
@@ -46,12 +47,15 @@ _CONFIG = None
 
 def pytest_addoption(parser):
     parser.addoption("--sem-nova-tentativa", action="store_true", help="não refaz o teste que falhou")
+    parser.addoption("--navegador", default="chromium", choices=["chromium", "firefox", "webkit"],
+                     help="motor do navegador: chromium (Chrome/Edge), firefox ou webkit (Safari)")
 
 
 def pytest_configure(config):
     exigir_local(FRONT)
     exigir_local(API)
-    pasta = AQUI / "relatorios" / datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    motor = config.getoption("--navegador", "chromium")
+    pasta = AQUI / "relatorios" / (datetime.now().strftime("%Y-%m-%d_%H%M%S") + ("" if motor == "chromium" else f"_{motor}"))
     (pasta / "capturas").mkdir(parents=True, exist_ok=True)
     config._e2e = {"pasta": pasta, "resultados": {}, "inicio": time.time()}
     global _CONFIG
@@ -66,6 +70,18 @@ def pytest_sessionstart(session):
             pytest.exit(f"{nome} fora do ar ({url}): {e}. Rode ./ambiente.sh up", returncode=3)
     if not ENV.get("SEED_ADMIN_EMAIL") or not ENV.get("SEED_ADMIN_PASSWORD"):
         pytest.exit(f"SEED_ADMIN_EMAIL/SEED_ADMIN_PASSWORD ausentes em {BACKEND / '.env'}", returncode=3)
+    # Configuração global do banco de teste: com um módulo desligado, dezenas de testes falhariam em cascata.
+    admin = Api.entrar(API, ENV["SEED_ADMIN_EMAIL"], ENV["SEED_ADMIN_PASSWORD"])
+    desligados = [f["codigo"] for f in admin.get("/funcionalidades") if "ADMIN" not in f["ligada_para"]]
+    if desligados:
+        pytest.exit(f"Módulos desligados no banco de teste: {desligados}. Religue em Administração > Funcionalidades "
+                    "ou recrie o banco (./ambiente.sh down --apagar && ./ambiente.sh up).", returncode=3)
+    # Preferências da conta ADMIN (texto 200%, tela inicial...) mudam todas as capturas e medidas dos testes.
+    # O tema fica de fora: os testes sempre escolhem o tema que usam.
+    mudadas = {k: v for k, v in admin.get("/auth/me")["preferencias"].items() if k != "tema" and v not in (None, [], {})}
+    if mudadas:
+        pytest.exit(f"A conta ADMIN de teste está com preferências alteradas: {mudadas}. Volte ao padrão em Configurações "
+                    "ou recrie o banco.", returncode=3)
 
 
 # ---------------------------------------------------------------- fixtures
@@ -77,9 +93,20 @@ def cfg():
 
 
 @pytest.fixture(scope="session")
-def navegador():
+def navegador(pytestconfig):
+    motor = pytestconfig.getoption("--navegador")
+    if motor == "webkit":
+        # As bibliotecas do WebKit ficam em minibrowser-*/sys/lib (ver webkit-deps.sh), fora do lugar que o
+        # Playwright confere; sem sudo no WSL, a conferência é desligada e o plugin de vídeo é apontado aqui.
+        sys_lib = next(Path.home().glob(".cache/ms-playwright/webkit-*/minibrowser-wpe/sys/lib"), None)
+        os.environ.setdefault("PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS", "1")
+        if sys_lib:
+            os.environ.setdefault("GST_PLUGIN_PATH", str(sys_lib / "gstreamer-1.0"))
+            os.environ.setdefault("GIO_EXTRA_MODULES", str(sys_lib / "gio/modules"))  # HTTPS (glib-networking)
     with sync_playwright() as p:
-        b = p.chromium.launch(headless=not os.environ.get("E2E_HEADED"), slow_mo=int(os.environ.get("E2E_SLOWMO", "0")))
+        b = getattr(p, motor).launch(headless=not os.environ.get("E2E_HEADED"), slow_mo=int(os.environ.get("E2E_SLOWMO", "0")))
+        # No WebKit o "celular" é um iPhone de verdade (toque, tela e user agent do Safari móvel).
+        b.iphone = {k: v for k, v in p.devices["iPhone 13"].items() if k != "default_browser_type"} if motor == "webkit" else None
         yield b
         b.close()
 
@@ -103,8 +130,8 @@ def abrir(navegador, request):
     paginas = []
 
     def _abrir(tamanho: str = "desktop", tema: str = "light"):
-        ctx = navegador.new_context(viewport=TAMANHOS[tamanho], locale="pt-BR", timezone_id="America/Sao_Paulo",
-                                    color_scheme=tema)
+        aparelho = navegador.iphone if tamanho == "celular" and navegador.iphone else {"viewport": TAMANHOS[tamanho]}
+        ctx = navegador.new_context(**aparelho, locale="pt-BR", timezone_id="America/Sao_Paulo", color_scheme=tema)
         ctx.set_default_timeout(10000)
         pg = ctx.new_page()
         pg.base_front = FRONT
@@ -145,7 +172,7 @@ def capturar(request):
     def _cap(pg, nome: str):
         pasta = request.config._e2e["pasta"] / "capturas"
         arq = pasta / f"{_slug(request.node.nodeid)}__{nome}.png"
-        pg.screenshot(path=str(arq), full_page=True)
+        pg.screenshot(path=str(arq), full_page=True, scale="css")  # iPhone (3x) passaria do limite de 32 767 px
         request.node.__dict__.setdefault("_capturas", []).append(arq.name)
         return arq
     return _cap
@@ -162,7 +189,7 @@ def _capturar(item, sufixo: str):
     for i, pg in enumerate(getattr(item, "_paginas", [])):
         try:
             arq = pasta / f"{_slug(item.nodeid)}__{sufixo}{i or ''}.png"
-            pg.screenshot(path=str(arq), full_page=True)
+            pg.screenshot(path=str(arq), full_page=True, scale="css")  # iPhone (3x) passaria do limite de 32 767 px
             item.__dict__.setdefault("_capturas", []).append(arq.name)
         except Exception:  # noqa: BLE001 - página já fechada
             pass
@@ -187,7 +214,7 @@ def pytest_runtest_protocol(item, nextitem):
         r.e2e_instavel = bool(primeira) and not any(x.failed for x in reports)
         r.e2e_primeira = primeira.longreprtext[-1500:] if primeira else ""
         r.e2e_capturas = list(dict.fromkeys(getattr(item, "_capturas", [])))
-        r.e2e_parte = next((int(m.name[5:]) for m in item.iter_markers() if re.fullmatch(r"parte\d", m.name)), 0)
+        r.e2e_parte = next((int(m.name[5:]) for m in item.iter_markers() if re.fullmatch(r"parte\d+", m.name)), 0)
         r.e2e_doc = (item.obj.__doc__ or "").strip().splitlines()[0] if getattr(item, "obj", None) and item.obj.__doc__ else ""
         item.ihook.pytest_runtest_logreport(report=r)
     item.ihook.pytest_runtest_logfinish(nodeid=item.nodeid, location=item.location)

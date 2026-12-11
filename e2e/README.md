@@ -12,7 +12,11 @@ Especificação, plano e registro de defeitos: [`specs/005-e2e-playwright-suite/
 | 5 | `parte5` | Agenda, Meu painel (checkbox), tema, perfil, notificações |
 | 6 | `parte6` | Chamados de TI e evento adverso, Meus chamados, fila do ADMIN |
 | 7 | `parte7` | Administração: usuários, setores, avisos, eventos, FAQ, auditoria |
-| 8 | `parte8` | Todas as telas × perfis × desktop/celular, foco/Esc, rótulos, contraste no escuro |
+| 8 | `parte8` | Todas as telas × perfis × desktop/celular, foco/Esc, rótulos, contraste no escuro, paginação no celular |
+| 9 | `parte9` | Acessibilidade completa (axe-core, WCAG 2.2 AA) em todas as telas, 3 perfis × 2 temas |
+| 10 | `parte10` | Rede ruim e falhas: servidor com erro/demora, sem conexão, CDN bloqueada, 3G lento |
+| 11 | `parte11` | Exploratório: cliques e digitação aleatórios com semente (`E2E_ACOES`, `E2E_SEMENTE`) |
+| 12 | `parte12` | Visual: texto cortado, referência aprovada, CSS estático = antiga CDN, "pausar" livre no celular |
 
 ## Preparar (uma vez)
 
@@ -23,7 +27,7 @@ com `.venv` e `.env` de desenvolvimento (precisa de `SEED_ADMIN_EMAIL` e `SEED_A
 cd Intranet_frontend/e2e
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/playwright install chromium
+.venv/bin/playwright install chromium firefox webkit
 ```
 
 ## Rodar
@@ -35,6 +39,15 @@ python3 -m venv .venv
 .venv/bin/pytest              # tudo
 ./ambiente.sh down            # derruba; "down --apagar" também apaga o banco de teste
 ```
+
+Outros navegadores: `--navegador=firefox` ou `--navegador=webkit` (Safari; o "celular" vira um iPhone 13). No WSL sem
+sudo, rode `./webkit-deps.sh` uma vez antes do WebKit. O exploratório (parte 11) é longo: ~25 min por 1 000 ações; para
+repetir um achado use a mesma `E2E_SEMENTE` e `E2E_ACOES`.
+
+Desempenho: `./lighthouse.sh` (precisa de Node) grava notas por tela em `relatorios/lighthouse/<data-hora>/resumo.txt`.
+
+Teste visual: a referência fica em `visual/referencia/<navegador>/`. Na primeira execução ela é criada (teste pulado).
+Para aprovar uma mudança visual intencional, confira a captura e apague o PNG correspondente antes de rodar de novo.
 
 Opções úteis: `E2E_HEADED=1` abre o navegador; `E2E_SLOWMO=300` desacelera as ações; `--sem-nova-tentativa` não refaz o
 teste que falhou. `INTRANET_BACKEND` aponta para outro caminho do backend. A suíte só aceita `localhost`/`127.0.0.1`.
