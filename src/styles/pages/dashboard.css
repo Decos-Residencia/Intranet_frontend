@@ -149,10 +149,14 @@ html[data-movimento="reduzido"] .ev-carrossel-trilho{ transition:none; }
 .ev-carrossel-controles{ position:absolute; right:1rem; bottom:.65rem; z-index:3; display:flex; justify-content:center; padding:0; background:transparent; }
 .ev-slide-descricao{ -webkit-line-clamp:1; }
 @media (max-width:640px){
-  .ev-slide{ height:320px; }
-  .ev-slide-legenda{ gap:.55rem; padding:3rem 1rem 3.5rem; }
+  /* No celular a legenda (título, data/local, organização, vagas e botões empilhados) passa de 320 px: o cartão
+     cresce com ela em vez de cortar o topo, e o espaço de cima fica para a data (D-008). A foto continua cobrindo
+     todo o cartão (.ev-slide-foto é absoluta). */
+  .ev-slide{ height:auto; min-height:320px; display:flex; flex-direction:column; justify-content:flex-end; }
+  .ev-slide-legenda{ position:relative; gap:.55rem; padding:4.25rem 1rem 3.5rem; }
   .ev-slide-legenda .ev-slide-acoes{ width:100%; }
-  .ev-carrossel-controles{ right:.75rem; bottom:.5rem; }
+  /* Controles à esquerda: à direita ficavam embaixo do botão flutuante do assistente (D-012). */
+  .ev-carrossel-controles{ left:.75rem; right:auto; bottom:.5rem; }
 }
 
 /* ---------- Avisos da Inicial: abas e comunicado que se abre ao passar o mouse ---------- */

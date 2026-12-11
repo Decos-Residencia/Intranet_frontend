@@ -31,10 +31,11 @@ up() {
   (cd "$BACKEND" && "$PY" -m app.database.bootstrap >"$BASE/bootstrap.log" 2>&1 && "$PY" -m app.database.seed_demo >>"$BASE/bootstrap.log" 2>&1) \
     || { echo "Falha no bootstrap/seed: veja $BASE/bootstrap.log"; exit 1; }
   if ! no_ar http://127.0.0.1:8000/health; then
-    (cd "$BACKEND" && nohup .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 >"$BASE/api.log" 2>&1 & echo $! >"$BASE/api.pid")
+    # setsid + </dev/null: o servidor não segura o terminal nem um pipe de quem chamou (ex.: "./ambiente.sh up | tail").
+    (cd "$BACKEND" && setsid nohup .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 >"$BASE/api.log" 2>&1 </dev/null & echo $! >"$BASE/api.pid")
   fi
   if ! no_ar http://127.0.0.1:5500/index.html; then
-    (cd "$FRONT" && nohup python3 -m http.server 5500 --bind 127.0.0.1 >"$BASE/front.log" 2>&1 & echo $! >"$BASE/front.pid")
+    (cd "$FRONT" && setsid nohup python3 -m http.server 5500 --bind 127.0.0.1 >"$BASE/front.log" 2>&1 </dev/null & echo $! >"$BASE/front.pid")
   fi
   for _ in $(seq 1 30); do no_ar http://127.0.0.1:8000/health && no_ar http://127.0.0.1:5500/index.html && break; sleep 1; done
   status

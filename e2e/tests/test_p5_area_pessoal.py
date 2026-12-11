@@ -123,3 +123,25 @@ def test_sino_mostra_e_marca_notificacao(pagina, colaborador):
         assert pagina.locator("#app .notif-item.notif-unread").count() == 0
     finally:
         api.delete(f"/eventos/{evento['id']}/inscricao")
+
+
+def test_rotulo_do_sino_acompanha_o_contador(pagina, admin_api):
+    """US5.4/D-014 — o nome acessível do sino acompanha o número quando ele muda sem redesenhar a tela."""
+    from apoio.api import criar_colaborador
+    api = criar_colaborador(admin_api, "p5")["api"]  # sem notificações ainda
+    evento = next(e for e in api.itens("/eventos") if e["inscricao"] == "INTRANET" and e["inscricoes_abertas"]
+                  and not e["encerrado"] and not e["inscrito"] and not e["obrigatorio_id"])
+    entrar_por_api(pagina, api.tokens, f"#/eventos/{evento['id']}")
+    rotulo = lambda: pagina.get_attribute('[data-action="open-notif"]', "aria-label")  # noqa: E731
+    visivel = lambda: pagina.inner_text('[data-action="open-notif"]').strip()  # noqa: E731
+    assert "não lidas" not in rotulo()
+    try:
+        pagina.locator('[data-action="inscrever-evento"]').click()
+        pagina.wait_for_function("() => document.querySelector('[data-action=open-notif]').innerText.trim() !== ''", timeout=10000)
+        assert visivel() in rotulo() and "não lidas" in rotulo(), f"sino mostra {visivel()!r} mas o rótulo diz {rotulo()!r}"
+        pagina.click('[data-action="open-notif"]')
+        painel(pagina).locator(".notif-item.notif-unread").first.click()
+        pagina.wait_for_function("() => document.querySelector('[data-action=open-notif]').innerText.trim() === ''", timeout=10000)
+        assert "não lidas" not in rotulo(), f"sem não lidas, mas o rótulo diz {rotulo()!r}"
+    finally:
+        api.delete(f"/eventos/{evento['id']}/inscricao")

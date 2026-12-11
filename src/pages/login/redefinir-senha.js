@@ -87,7 +87,7 @@
     const pintar = () => {
       const r = regras();
       f.querySelectorAll("[data-regra]").forEach((li) => {
-        li.className = r[li.dataset.regra] ? "text-green-600 dark:text-green-400" : "text-slate-400";
+        li.className = r[li.dataset.regra] ? "text-green-700 dark:text-green-400" : "text-slate-400";
       });
     };
     f.addEventListener("input", pintar);

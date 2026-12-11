@@ -65,7 +65,7 @@
     if (!lista.length) return "";
     const slides = lista.map((e, i) => `
       <article class="ev-slide" data-slide role="group" aria-roledescription="slide" aria-label="${i + 1} de ${lista.length}: ${esc(e.titulo)}" tabindex="-1">
-        <div class="ev-slide-foto" aria-hidden="true"><span class="ev-slide-sem-foto">${icon("calendar", "w-12 h-12")}</span>${App.imgEvento(e, { banner: true, preencher: true })}<span class="ev-slide-data">${esc(e.dia)} ${esc(e.mes)}</span></div>
+        <div class="ev-slide-foto" aria-hidden="true"><span class="ev-slide-sem-foto">${icon("calendar", "w-12 h-12")}</span>${App.imgEvento(e, { banner: true, preencher: true, prioridade: i === 0 })}<span class="ev-slide-data">${esc(e.dia)} ${esc(e.mes)}</span></div>
         <div class="ev-slide-legenda">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap mb-1"><span class="ev-slide-selo">${e.treinamento ? "Treinamento" : "Evento"}</span>${e.linkExterno ? `<span class="ev-slide-selo">Inscrição externa</span>` : ""}${e.visto ? "" : `<span class="ev-slide-selo ev-slide-novo">Novo</span>`}</div>
@@ -78,13 +78,14 @@
           <div class="ev-slide-acoes">${acaoSlide(e)}<a href="#/eventos/${e.id}" class="btn-outline-white">Ver detalhes</a></div>
         </div>
       </article>`).join("");
+    // Nos controles, "pausar" vem primeiro: não fica embaixo do botão flutuante, que ocupa o canto direito (D-012).
     return `<section class="ev-carrossel" data-carrossel aria-roledescription="carrossel" aria-label="Eventos disponíveis">
       <div class="ev-carrossel-janela"><div class="ev-carrossel-trilho" data-carrossel-trilho>${slides}</div></div>
       ${lista.length > 1 ? `<div class="ev-carrossel-controles">
+        <button type="button" class="ev-carrossel-btn" data-carrossel-pausa></button>
         <button type="button" class="ev-carrossel-btn" data-carrossel-ant aria-label="Evento anterior">${icon("chevron-left", "w-5 h-5")}</button>
         <div class="ev-carrossel-pontos" data-carrossel-pontos></div>
         <button type="button" class="ev-carrossel-btn" data-carrossel-prox aria-label="Próximo evento">${icon("chevron-right", "w-5 h-5")}</button>
-        <button type="button" class="ev-carrossel-btn" data-carrossel-pausa></button>
       </div>` : ""}
     </section>`;
   }
@@ -92,7 +93,7 @@
   /* ---------- cabeçalho ---------- */
   // Foto da fachada do Hospital Decós no cabeçalho.
   function ilustracao() {
-    return `<figure class="dash-fachada"><img src="/assets/img/fachada-decos.jpg" alt="Fachada do Hospital Decós" decoding="async"></figure>`;
+    return `<figure class="dash-fachada"><img src="/assets/img/fachada-decos.jpg" alt="Fachada do Hospital Decós" loading="lazy" decoding="async"></figure>`;
   }
 
   /* ---------- tela ---------- */

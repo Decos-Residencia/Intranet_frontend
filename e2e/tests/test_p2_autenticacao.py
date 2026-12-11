@@ -43,6 +43,8 @@ def test_refresh_token_renova_sessao(pagina, colaborador):
     _forcar_refresh(pagina, antes["refreshToken"])
     assert not pagina.evaluate("App.state.auth"), "sessão continuou com refresh revogado"
     assert "sessão expirou" in toast(pagina)
+    pagina.wait_for_timeout(1200)  # D-016: o aviso não pode ser trocado logo em seguida pelo de "área para colaboradores"
+    assert "sessão expirou" in (pagina.text_content("#toast") or ""), pagina.text_content("#toast")
     ir(pagina, "#/perfil")
     assert hash_atual(pagina) == "#/dashboard"
 
@@ -55,12 +57,14 @@ def _forcar_refresh(pg, refresh: str) -> None:
     pg.wait_for_function("() => window.App && App.state && (App.state.ready || App.state.loadError)", timeout=15000)
 
 
-@pytest.mark.xfail(strict=True, reason="D-001: refresh com formato inválido (422) vira 'Não foi possível conectar à API'")
 def test_refresh_mal_formado_volta_a_visitante(pagina, colaborador):
     """US2.2 (borda) — refresh corrompido no navegador deve derrubar a sessão como um refresh revogado."""
     entrar(pagina, colaborador["email"], colaborador["senha"])
     _forcar_refresh(pagina, "invalido")
     assert not pagina.evaluate("App.state.loadError"), pagina.inner_text("#app")[:200]
+    assert not pagina.evaluate("App.state.auth"), "a sessão corrompida continuou ativa"
+    assert "sessão expirou" in toast(pagina).lower()
+    pagina.problemas[:] = [p for p in pagina.problemas if "422" not in p]
 
 
 def test_senha_temporaria_obriga_troca(pagina, admin_api, cfg):
@@ -84,7 +88,7 @@ def test_senha_temporaria_obriga_troca(pagina, admin_api, cfg):
 
 
 def _regras_verdes(pg, raiz: str) -> set[str]:
-    return set(pg.locator(f"{raiz} [data-regra].text-green-600").evaluate_all("els => els.map(e => e.dataset.regra)"))
+    return set(pg.locator(f"{raiz} [data-regra].text-green-700").evaluate_all("els => els.map(e => e.dataset.regra)"))
 
 
 def test_regras_de_senha_batem_com_o_servidor(pagina, cfg):

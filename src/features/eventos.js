@@ -120,17 +120,20 @@
     return r.url;
   }
   // <img> do evento: a foto enviada (o link assinado é pedido depois) ou, sem ela, a foto padrão.
+  // loading="lazy": fotos fora da tela (outros slides, cartões mais abaixo) só baixam quando chegam perto (D-007).
   // `banner`: no carrossel o banner largo tem preferência sobre a capa.
-  function imgEvento(e, { alt = "", banner = false, preencher = false } = {}) {
+  // `prioridade`: a foto do 1º slide é o maior elemento do Início; carrega na hora e com prioridade alta.
+  function imgEvento(e, { alt = "", banner = false, preencher = false, prioridade = false } = {}) {
     const tipo = banner && e.temBanner ? "banner" : "capa";
+    const carga = prioridade ? 'fetchpriority="high"' : 'loading="lazy"';
     if (!e.fotoDemo && (e.temImagem || (banner && e.temBanner))) {
-      return `<img data-foto-evento="${e.id}" data-foto-tipo="${tipo}" data-foto-padrao="${e.fotoPadrao}" ${preencher ? 'data-preencher="1"' : ""} alt="${UI.esc(alt)}" class="ev-slide-img" decoding="async">`;
+      return `<img data-foto-evento="${e.id}" data-foto-tipo="${tipo}" data-foto-padrao="${e.fotoPadrao}" ${preencher ? 'data-preencher="1"' : ""} alt="${UI.esc(alt)}" class="ev-slide-img" ${carga} decoding="async">`;
     }
-    return `<img src="${e.fotoPadrao}" alt="${UI.esc(alt)}" class="ev-slide-img is-loaded" decoding="async">`;
+    return `<img src="${e.fotoPadrao}" alt="${UI.esc(alt)}" class="ev-slide-img is-loaded" ${carga} decoding="async">`;
   }
   function imgAviso(a, alt = "") {
-    if (a.temImagem) return `<img data-foto-aviso="${a.id}" data-foto-padrao="${a.fotoPadrao}" alt="${UI.esc(alt)}" decoding="async">`;
-    return `<img src="${a.fotoPadrao}" alt="${UI.esc(alt)}" class="is-loaded" decoding="async">`;
+    if (a.temImagem) return `<img data-foto-aviso="${a.id}" data-foto-padrao="${a.fotoPadrao}" alt="${UI.esc(alt)}" loading="lazy" decoding="async">`;
+    return `<img src="${a.fotoPadrao}" alt="${UI.esc(alt)}" class="is-loaded" loading="lazy" decoding="async">`;
   }
   // A foto enviada não veio (removida, sem storage): fica a padrão no lugar.
   function usarPadrao(img) {

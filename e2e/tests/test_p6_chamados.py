@@ -114,16 +114,18 @@ def test_formulario_de_chamado_barra_campos_invalidos(pagina, colaborador):
     p.locator("button[type=submit]").click()
     pagina.wait_for_timeout(800)
     assert not enviados, "formulário inválido foi enviado"
-    invalidos = p.locator("input:invalid, textarea:invalid").evaluate_all("els => els.map(e => e.name)")
-    assert {"titulo", "descricao"} <= set(invalidos), invalidos
-    try:
-        aviso = toast(pagina, 1000)
-    except Exception:  # noqa: BLE001 - a validação nativa do navegador não gera aviso próprio
-        aviso = ""
-    assert "sucesso" not in aviso.lower()
+    # Não depende da validação nativa (o Safari não aplica minlength em <textarea>): é o código da Intranet que barra.
+    assert p.locator("input[name=titulo]").get_attribute("aria-invalid") is not None
+    aviso = toast(pagina)
+    assert aviso == "Título precisa de pelo menos 3 caracteres.", aviso
+    assert pagina.evaluate("document.activeElement?.name") == "titulo", "o foco não foi para o campo com problema"
+    p.locator("input[name=titulo]").fill("Impressora parada")
+    p.locator("button[type=submit]").click()
+    pagina.wait_for_function("() => /Descrição precisa de pelo menos 10 caracteres/.test(document.getElementById('toast')?.textContent || '')")
+    pagina.wait_for_timeout(500)
+    assert not enviados, "descrição curta foi enviada"
 
 
-@pytest.mark.xfail(strict=True, reason="D-002: 'Assumir chamado' chama PagesAdmin.assumirChamado, que não existe")
 def test_admin_assume_chamado(abrir, colaborador, admin_api):
     """US6.2 — "Assumir chamado" na fila torna o ADMIN responsável, sem erro de JS."""
     titulo = f"E2E assumir {unico()}"
@@ -135,11 +137,16 @@ def test_admin_assume_chamado(abrir, colaborador, admin_api):
     adm.fill("#ch-busca", chamado["protocolo"])
     adm.locator(f'#ch-rows tr[data-id="{chamado["id"]}"] [data-action="chamado-abrir"]').click()
     p = painel(adm)
-    try:
-        with adm.expect_response(lambda r: r.url.endswith(f"/chamados/{chamado['id']}/assumir"), timeout=5000) as rr:
-            p.locator('[data-action="chamado-assumir"]').click()
-        assert rr.value.status == 200
-    finally:
-        # O erro de JS é o próprio defeito: vira a falha esperada do teste, não erro do observador.
-        erros, adm.problemas[:] = list(adm.problemas), []
-    assert not erros, erros
+    with adm.expect_response(lambda r: r.url.endswith(f"/chamados/{chamado['id']}/assumir"), timeout=5000) as rr:
+        p.locator('[data-action="chamado-assumir"]').click()
+    assert rr.value.status == 200
+    assert "assumido" in toast(adm).lower()
+    eu = admin_api.get("/auth/me")
+    salvo = next(c for c in admin_api.itens(f"/chamados?q={chamado['protocolo']}") if c["id"] == chamado["id"])
+    assert salvo["responsavel_id"] == eu["id"], salvo
+    painel(adm).locator('form[data-form="chamado-admin"]').wait_for()
+    assert painel(adm).locator('[data-action="chamado-assumir"]').count() == 0, "botão Assumir continua no painel"
+    linha = adm.locator(f'#ch-rows tr[data-id="{chamado["id"]}"]')
+    adm.wait_for_function("([id, nome]) => (document.querySelector(`#ch-rows tr[data-id='${id}']`)?.textContent || '').includes(nome)",
+                          arg=[chamado["id"], eu["nome"]])
+    assert eu["nome"] in linha.inner_text()

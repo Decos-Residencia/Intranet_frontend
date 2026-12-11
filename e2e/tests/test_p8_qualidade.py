@@ -3,7 +3,7 @@ import pytest
 
 from apoio.api import senha_forte, setor_comum, unico
 from apoio.telas import (ROTAS_ADMIN, ROTAS_COLABORADOR, culpados_rolagem, entrar_por_api, hash_atual, ir, nome_arquivo,
-                         painel, rolagem_horizontal, so_paginacao, texto_quebrado)
+                         painel, rolagem_horizontal, texto_quebrado)
 
 pytestmark = pytest.mark.parte8
 
@@ -60,9 +60,7 @@ def test_todas_as_telas_sem_erro(abrir, capturar, admin_api, colaborador, perfil
         if texto_quebrado(pg):
             falhas.append(f"{rota}: texto quebrado {texto_quebrado(pg)}")
         if tamanho == "celular" and rolagem_horizontal(pg) > 1:
-            culpados = culpados_rolagem(pg)
-            if not so_paginacao(culpados):  # paginação numerada: D-005, coberto por teste próprio
-                falhas.append(f"{rota}: rolagem horizontal de {rolagem_horizontal(pg)}px por {culpados[:4]}")
+            falhas.append(f"{rota}: rolagem horizontal de {rolagem_horizontal(pg)}px por {culpados_rolagem(pg)[:4]}")
         capturar(pg, nome_arquivo(rota))
     assert not falhas, "\n".join(falhas)
 
@@ -100,7 +98,6 @@ def test_campos_tem_nome_acessivel(pagina, admin_api, colaborador, perfil):
     assert not sem_nada, f"{len(sem_nada)} campo(s) sem nome acessível:\n" + "\n".join(sem_nada)
 
 
-@pytest.mark.xfail(strict=True, reason="D-003: campos de busca só com placeholder, sem rótulo nem aria-label")
 def test_buscas_tem_rotulo(pagina, admin_api):
     """US8.3 (WCAG 3.3.2) — campos de busca têm rótulo próprio, não só placeholder."""
     entrar_por_api(pagina, admin_api.tokens)
@@ -131,18 +128,58 @@ def test_tema_escuro_contraste(abrir, capturar, admin_api, colaborador, perfil):
     assert not falhas, f"{len(falhas)} texto(s) com contraste baixo no tema escuro:\n" + "\n".join(falhas)
 
 
-@pytest.mark.xfail(strict=True, reason="D-005: paginação numerada (wireList) cria um botão por página e estoura no celular")
-def test_paginacao_cabe_no_celular(abrir, capturar, admin_api):
-    """US8.1 — com muitas páginas (≥ 60 usuários = 8 páginas), a lista de usuários não rola na horizontal no celular."""
+@pytest.mark.parametrize("largura", [360, 412])
+def test_paginacao_cabe_no_celular(navegador, capturar, admin_api, request, largura):
+    """US2/FR-002 — com 8+ páginas (≥ 60 usuários), a lista cabe em 360–412 px e navega até a última página."""
     ativos = [u for u in admin_api.itens("/usuarios") if u.get("ativo", True)]
     setor = setor_comum(admin_api)
     for _ in range(max(0, 60 - len(ativos))):
         tag = unico()  # com senha: o cadastro sem senha esbarra no D-004
         admin_api.post("/auth/register", {"nome": f"E2E Pag {tag}", "email": f"e2e-pag-{tag}@example.com",
                                           "senha": senha_forte(), "setor_id": setor["id"], "perfil": "COLABORADOR"})
-    pg = abrir("celular")
-    entrar_por_api(pg, admin_api.tokens, "#/admin/usuarios")
-    excesso = rolagem_horizontal(pg)
-    if excesso > 1:
-        capturar(pg, "paginacao")
-    assert excesso <= 1, f"rolagem horizontal de {excesso}px por {culpados_rolagem(pg)[:6]}"
+    ctx = navegador.new_context(viewport={"width": largura, "height": 800}, locale="pt-BR")
+    pg = ctx.new_page()
+    pg.base_front = request.getfixturevalue("cfg")["front"]
+    try:
+        entrar_por_api(pg, admin_api.tokens, "#/admin/usuarios")
+        excesso = rolagem_horizontal(pg)
+        if excesso > 1:
+            capturar(pg, f"paginacao_{largura}")
+        assert excesso <= 1, f"rolagem horizontal de {excesso}px por {culpados_rolagem(pg)[:6]}"
+        atual = pg.locator('#us-pager [aria-current="page"]')
+        total = int(atual.inner_text().split("/")[1])
+        assert total >= 8, f"só {total} páginas"
+        pg.click('#us-pager [data-pg="last"]')
+        assert atual.inner_text().strip() == f"{total} / {total}"
+        assert pg.locator('#us-pager [data-pg="next"]').is_disabled()
+        pg.click('#us-pager [data-pg="first"]')
+        assert atual.inner_text().strip() == f"1 / {total}"
+        assert rolagem_horizontal(pg) <= 1
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("largura", [320, 412])
+@pytest.mark.parametrize("perfil", ["admin", "colaborador"])
+def test_texto_ampliado_sem_rolagem_lateral(navegador, capturar, admin_api, colaborador, request, perfil, largura):
+    """D-017 (WCAG 1.4.10) — com "Tamanho do texto" em 200% nas Configurações, nenhuma tela rola para o lado no celular."""
+    api = admin_api if perfil == "admin" else colaborador["api"]
+    tokens, rotas = _sessao(perfil, admin_api, colaborador)
+    api.put("/auth/me/preferencias", {"texto": 200})
+    ctx = navegador.new_context(viewport={"width": largura, "height": 800}, locale="pt-BR")
+    pg = ctx.new_page()
+    pg.base_front = request.getfixturevalue("cfg")["front"]
+    falhas = []
+    try:
+        entrar_por_api(pg, tokens)
+        assert pg.evaluate("document.documentElement.dataset.texto") == "200"
+        for rota in rotas:
+            ir(pg, rota)
+            excesso = rolagem_horizontal(pg)
+            if excesso > 1:
+                falhas.append(f"{rota}: rolagem horizontal de {excesso}px por {culpados_rolagem(pg)[:4]}")
+                capturar(pg, f"texto200_{largura}_{nome_arquivo(rota)}")
+    finally:
+        api.put("/auth/me/preferencias", {"texto": None})
+        ctx.close()
+    assert not falhas, "\n".join(falhas)

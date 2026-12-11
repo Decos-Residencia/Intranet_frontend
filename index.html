@@ -46,22 +46,6 @@
   <link rel="icon" type="image/png" href="/assets/img/simbolo.png">
   <link rel="apple-touch-icon" href="/assets/img/simbolo.png">
 
-  <!-- Tailwind CSS (Play CDN) -->
-  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            wine: { DEFAULT:'#8E1B2E', 50:'#FCE9ED', 100:'#F7D6DD', 600:'#8E1B2E', 700:'#6E0F22', 800:'#5A0C1C' },
-            crimson: { DEFAULT:'#C8102E', 500:'#C8102E' },
-          },
-          fontFamily: { sans:['Public Sans','system-ui','sans-serif'] },
-        },
-      },
-    };
-  </script>
 
   <!-- Fonte: Public Sans — desenhada para clareza institucional (USWDS), escolha
        deliberada para um sistema corporativo hospitalar: mais confiança e menos
@@ -107,9 +91,17 @@
   <link rel="stylesheet" href="/src/styles/pages/faq.css">
   <link rel="stylesheet" href="/src/styles/pages/login.css">
   <link rel="stylesheet" href="/src/styles/pages/admin.css">
+  <!-- Tailwind gerado (scripts/gerar-css.sh; config em tailwind.config.js). Fica por último, onde a antiga CDN
+       injetava o CSS dela, para a cascata continuar igual. -->
+  <link rel="stylesheet" href="/assets/css/tailwind.css">
 </head>
 <body>
-  <div id="app"></div>
+  <!-- Mesma tela de "Carregando" do router (loadingScreen), já no HTML: a pessoa vê o logo assim que o CSS
+       chega, em vez de uma tela em branco enquanto os scripts baixam (spec 006, D-007). -->
+  <div id="app"><div class="min-h-screen flex flex-col items-center justify-center text-slate-500 dark:text-slate-300 text-center p-8" role="status">
+    <img src="assets/img/logo.png" alt="Hospital Decós" class="w-[260px] max-w-[72vw] mb-8 select-none" draggable="false">
+    <div class="flex items-center gap-2 font-semibold"><span class="inline-block w-2 h-2 rounded-full bg-wine animate-pulse"></span>Carregando…</div>
+  </div></div>
 
   <!-- Ordem importa: cada camada só usa o que veio antes dela -->
   <!-- 1. base: namespaces, configuração de interface e estado -->

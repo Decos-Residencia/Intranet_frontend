@@ -150,6 +150,11 @@
     }).then((tokens) => {
       setTokens(tokens);
       return tokens;
+    }).catch((err) => {
+      // Qualquer recusa do servidor (4xx: revogado, expirado ou valor corrompido no navegador) encerra a sessão
+      // como um 401; só falha de rede (status 0) e erro do servidor (5xx) seguem como "sem conexão" (D-001).
+      if (err && err.status >= 400 && err.status < 500) throw new ApiError("Sessão expirada. Faça login novamente.", 401, null);
+      throw err;
     }).finally(() => { refreshInFlight = null; });
     return refreshInFlight;
   }

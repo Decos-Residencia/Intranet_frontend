@@ -30,7 +30,7 @@
           <div class="text-xs text-slate-400 truncate">${esc(c.solicitante_setor || "Sem setor")}${c.solicitante_ramal ? ` · ramal ${esc(c.solicitante_ramal)}` : ""}</div></div></div>`;
     return `<tr class="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40" data-id="${c.id}">
       <td class="py-3.5 pl-4"><div class="font-bold text-slate-800 dark:text-slate-100">${esc(c.protocolo)} <span class="font-normal text-slate-400">· ${esc(ROT_TIPO[c.tipo])}</span></div>
-        <div class="text-xs text-slate-400 truncate max-w-sm">${esc(c.titulo || c.categoria)} · ${esc(c.setor_responsavel_nome || "Sem setor")}</div></td>
+        <div class="text-xs text-slate-400 truncate max-w-sm">${esc(c.titulo || c.categoria)} · ${esc(c.setor_responsavel_nome || "Sem setor")}${c.responsavel_nome ? ` · com ${esc(c.responsavel_nome)}` : ""}</div></td>
       <td class="text-sm text-slate-600 dark:text-slate-300">${quem}</td>
       <td>${badge(tp, np)}</td><td>${badge(ts, ns)}</td>
       <td class="text-xs"><div class="text-slate-600 dark:text-slate-300">${esc(quando(c.criado_em))}</div><div class="text-slate-400">${haQuanto(c.criado_em)}</div></td>
@@ -85,7 +85,7 @@
         <div class="flex gap-2 flex-wrap" data-filter-group="ch-adm">${STATUS.map(([k, l], i) => `<button class="chip ${i === 0 ? "chip-active" : ""}" data-filter="${k}">${l}</button>`).join("")}</div>
         <div class="flex gap-2 items-center flex-wrap">
           <div class="search-box w-56"><span>${icon("search", "w-4 h-4 text-slate-400")}</span>
-            <input id="ch-busca" placeholder="Buscar protocolo, local..." maxlength="100" class="bg-transparent outline-none flex-1 text-sm text-slate-600 dark:text-slate-200"></div>
+            <input id="ch-busca" aria-label="Buscar chamados por protocolo ou local" placeholder="Buscar protocolo, local..." maxlength="100" class="bg-transparent outline-none flex-1 text-sm text-slate-600 dark:text-slate-200"></div>
           ${sel("ch-tipo", "Tipo: todos", Object.entries(ROT_TIPO))}
           ${sel("ch-prio", "Prioridade: todas", Object.entries(ROT_PRIO).map(([k, v]) => [k, v[1]]))}
         </div>
@@ -187,9 +187,22 @@
     return true;
   }
 
+  // "Assumir chamado": quem atende vira o responsável (POST /chamados/{id}/assumir). Se outra pessoa
+  // assumiu antes, o servidor recusa e a mensagem dele aparece; o painel reabre com o estado real.
+  async function assumirChamado(id) {
+    try {
+      await Services.chamados.assumir(id);
+      App.toast("Chamado assumido. Você é o responsável pelo atendimento.");
+    } catch (err) {
+      App.toast(err.message || "Não foi possível assumir o chamado.");
+    }
+    await abrirChamado(id);
+    if (PagesAdmin.recarregarChamados) PagesAdmin.recarregarChamados();
+  }
+
   function chamadoDireto(id) {
     return { title: "Chamado", html: `<div class="card p-8 text-center text-slate-400">Abrindo chamado com autenticação e verificação de acesso…</div>`, init() { abrirChamado(id); } };
   }
 
-  Object.assign(PagesAdmin, { adminChamados, abrirChamado, submitChamadoAdmin, chamadoDireto });
+  Object.assign(PagesAdmin, { adminChamados, abrirChamado, assumirChamado, submitChamadoAdmin, chamadoDireto });
 })();

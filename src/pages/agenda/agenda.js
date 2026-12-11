@@ -54,7 +54,7 @@
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <section class="card p-6 lg:col-span-2" aria-labelledby="ag-titulo">
-          <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
+          <div class="flex items-center justify-between gap-x-2 mb-4 flex-wrap">
             <h3 id="ag-titulo" class="text-lg font-extrabold text-slate-800 dark:text-slate-100"></h3>
             <span id="ag-progresso" class="text-sm font-semibold text-slate-500 dark:text-slate-400" aria-live="polite"></span>
           </div>

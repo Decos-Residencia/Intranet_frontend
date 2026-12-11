@@ -25,7 +25,7 @@
       ${breadcrumb([{label:"Início",route:"#/dashboard"},{label:"FAQ"}])}
       <div class="faq-hero mb-6">
         <h2 class="text-2xl font-extrabold text-white text-center mb-4">Como podemos te ajudar hoje?</h2>
-        <div class="faq-search"><span class="text-slate-400">${icon("search","w-5 h-5")}</span><input id="faq-busca" placeholder="Buscar perguntas frequentes e ajuda geral..." class="bg-transparent outline-none flex-1 text-slate-600 dark:text-slate-200"></div>
+        <div class="faq-search"><span class="text-slate-400">${icon("search","w-5 h-5")}</span><input id="faq-busca" aria-label="Buscar no FAQ" placeholder="Buscar perguntas frequentes e ajuda geral..." class="bg-transparent outline-none flex-1 text-slate-600 dark:text-slate-200"></div>
       </div>
       ${nova}
       <div class="flex gap-2 flex-wrap mb-5" data-filter-group="faq">
