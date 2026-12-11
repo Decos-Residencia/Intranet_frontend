@@ -238,7 +238,7 @@
         </dl>
         <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1 flex-1">${perms.length ? perms.slice(0, 4).map((c) => `<li class="flex items-start gap-1.5">${icon("check", "w-3.5 h-3.5 mt-0.5 text-green-600 dark:text-green-400 shrink-0")}<span>${esc(c.rotulo)}</span></li>`).join("") + (perms.length > 4 ? `<li class="text-slate-500 dark:text-slate-400">+ ${perms.length - 4} outras</li>` : "")
           : `<li class="text-slate-500 dark:text-slate-400">Nenhuma permissão: só vê o que é aberto a todos.</li>`}</ul>
-        <button type="button" class="btn-outline w-full py-2 text-sm" data-perfil-editar="${perfil}" aria-label="Editar o acesso do perfil ${esc(rotulo)}">${icon("edit", "w-4 h-4")} Editar acesso</button>
+        <button type="button" class="btn-outline w-full py-2 text-sm" data-perfil-editar="${perfil}" aria-label="Editar acesso do perfil ${esc(rotulo)}">${icon("edit", "w-4 h-4")} Editar acesso</button>
       </article>`;
     }).join("");
   }

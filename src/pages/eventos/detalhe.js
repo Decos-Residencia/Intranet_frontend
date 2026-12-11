@@ -33,7 +33,7 @@
       : e.vagas
       ? `<div class="flex items-center justify-between text-xs mb-2"><span class="font-bold tracking-wider text-slate-400">VAGAS PREENCHIDAS</span><span class="font-bold text-slate-800 dark:text-slate-100">${e.inscritos}/${e.vagas}</span></div>
          <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
-         <div class="text-xs ${e.livres ? "text-green-600 dark:text-green-400" : "text-red-500"} mt-2 flex items-center gap-1">${icon(e.livres ? "check" : "x", "w-3.5 h-3.5")} ${e.livres} ${e.livres === 1 ? "vaga disponível" : "vagas disponíveis"}</div>`
+         <div class="text-xs ${e.livres ? "text-green-700 dark:text-green-400" : "text-red-500"} mt-2 flex items-center gap-1">${icon(e.livres ? "check" : "x", "w-3.5 h-3.5")} ${e.livres} ${e.livres === 1 ? "vaga disponível" : "vagas disponíveis"}</div>`
       : `<div class="text-xs text-slate-500 dark:text-slate-400">Evento aberto, sem limite de vagas${e.inscritos ? ` · ${e.inscritos} ${e.inscritos === 1 ? "inscrito" : "inscritos"}` : ""}.</div>`;
     const lista = outros.map((o) => `<a href="#/eventos/${o.id}" class="card block p-4"><div class="flex items-center justify-between mb-1"><span class="tag-outline">${esc(o.tag)}</span><span class="text-xs text-slate-400">${o.data}</span></div>
       <div class="font-bold text-sm text-slate-800 dark:text-slate-100 mb-1 truncate">${esc(o.titulo)}</div>

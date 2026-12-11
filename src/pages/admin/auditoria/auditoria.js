@@ -71,7 +71,7 @@
           ${FILTROS.map(([k, l], i) => `<button class="chip ${i === 0 ? "chip-active" : ""}" data-filter="${k}">${l}</button>`).join("")}
         </div>
         <div class="search-box w-56"><span>${icon("search","w-4 h-4 text-slate-400")}</span>
-          <input id="audit-busca" placeholder="Buscar na descrição..." maxlength="100" class="bg-transparent outline-none flex-1 text-sm text-slate-600 dark:text-slate-200"></div>
+          <input id="audit-busca" aria-label="Buscar na auditoria" placeholder="Buscar na descrição..." maxlength="100" class="bg-transparent outline-none flex-1 text-sm text-slate-600 dark:text-slate-200"></div>
       </div>
       <div class="card" id="audit-list"><div class="p-10 text-center text-slate-400">Carregando…</div></div>
       <div class="flex items-center justify-between text-sm text-slate-400 mt-4 flex-wrap gap-3">

@@ -38,7 +38,7 @@
   function estado(tipo, texto) {
     const el = $("dc-estado");
     if (!el) return;
-    const cores = { enviando: "text-slate-600 dark:text-slate-300", sucesso: "text-green-600 dark:text-green-400", erro: "text-red-600 dark:text-red-400" };
+    const cores = { enviando: "text-slate-600 dark:text-slate-300", sucesso: "text-green-700 dark:text-green-400", erro: "text-red-600 dark:text-red-400" };
     el.className = `text-sm font-semibold ${cores[tipo] || ""} ${texto ? "" : "hidden"}`;
     el.textContent = texto ? (tipo === "enviando" ? "⏳ " : tipo === "sucesso" ? "✓ " : "⚠ ") + texto : "";
   }

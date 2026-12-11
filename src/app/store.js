@@ -585,6 +585,7 @@
     document.querySelectorAll('[data-action="open-notif"]').forEach((b) => {
       b.innerHTML = UI.sinoConteudo();
       b.title = unreadUrgent() ? "Você tem notificação urgente" : "Notificações";
+      b.setAttribute("aria-label", UI.sinoRotulo());
     });
   }
 

@@ -17,7 +17,7 @@
 
   const pwd = (id, label, ph, auto) => `<div><label class="field-label" for="${id}">${label}</label>
     <div class="relative"><input id="${id}" name="${id}" type="password" class="field-input pr-12" autocomplete="${auto}" placeholder="${ph}" required maxlength="1024">
-    <button type="button" data-toggle-pass="${id}" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" aria-label="Mostrar ou ocultar">${icon("eye", "w-5 h-5")}</button></div></div>`;
+    <button type="button" data-toggle-pass="${id}" class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400" aria-label="Mostrar ou ocultar">${icon("eye", "w-5 h-5")}</button></div></div>`;
 
   function formHtml(obrigatorio) {
     return `<form id="form-trocar-senha" class="space-y-4" novalidate>
@@ -63,7 +63,7 @@
     });
     const pintar = () => {
       const r = regras();
-      f.querySelectorAll("[data-regra]").forEach((li) => { li.className = r[li.dataset.regra] ? "text-green-600 dark:text-green-400" : "text-slate-400"; });
+      f.querySelectorAll("[data-regra]").forEach((li) => { li.className = r[li.dataset.regra] ? "text-green-700 dark:text-green-400" : "text-slate-400"; });
     };
     f.addEventListener("input", pintar);
     f.querySelectorAll("[data-toggle-pass]").forEach((b) => b.addEventListener("click", () => {

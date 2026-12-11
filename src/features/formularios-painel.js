@@ -145,7 +145,7 @@
     const f = document.querySelector('#side-panel form[data-form="senha"]');
     f?.addEventListener("input", () => {
       const r = { ...UI.regrasSenha(f.elements.senha.value), eq: !!f.elements.senha.value && f.elements.senha.value === f.elements.confirmacao.value };
-      f.querySelectorAll("[data-regra]").forEach((li) => { li.className = r[li.dataset.regra] ? "text-green-600 dark:text-green-400" : "text-slate-400"; });
+      f.querySelectorAll("[data-regra]").forEach((li) => { li.className = r[li.dataset.regra] ? "text-green-700 dark:text-green-400" : "text-slate-400"; });
     });
   }
   const REGRAS_PAINEL = [...UI.REGRAS_SENHA, ["eq", "Confirmação igual à nova senha"]];

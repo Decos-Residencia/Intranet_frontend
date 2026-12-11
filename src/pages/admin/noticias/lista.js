@@ -105,7 +105,7 @@
         </div>
         <div class="flex gap-2 items-center flex-wrap">
           <div class="search-box w-60"><span>${icon("search", "w-4 h-4 text-slate-400")}</span>
-            <input id="not-busca" placeholder="Buscar título ou conteúdo..." maxlength="200" class="bg-transparent outline-none flex-1 text-sm text-slate-600 dark:text-slate-200"></div>
+            <input id="not-busca" aria-label="Buscar avisos por título ou conteúdo" placeholder="Buscar título ou conteúdo..." maxlength="200" class="bg-transparent outline-none flex-1 text-sm text-slate-600 dark:text-slate-200"></div>
           <select id="not-cat" class="select-field" aria-label="Filtrar por categoria">${CATEGORIAS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>
         </div>
       </div>

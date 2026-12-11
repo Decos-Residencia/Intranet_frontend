@@ -124,7 +124,7 @@
         </div>
         <div class="flex gap-2 items-center flex-wrap">
           <div class="search-box w-56"><span>${icon("search", "w-4 h-4 text-slate-400")}</span>
-            <input id="doc-busca" placeholder="Buscar título, arquivo..." maxlength="200" class="bg-transparent outline-none flex-1 text-sm text-slate-600 dark:text-slate-200"></div>
+            <input id="doc-busca" aria-label="Buscar documentos por título ou arquivo" placeholder="Buscar título, arquivo..." maxlength="200" class="bg-transparent outline-none flex-1 text-sm text-slate-600 dark:text-slate-200"></div>
           <select id="doc-cat" class="select-field" aria-label="Filtrar por categoria"><option value="">Categoria: todas</option></select>
           <select id="doc-setor" class="select-field" aria-label="Filtrar por setor"><option value="">Setor: todos</option>${setores.map((s) => `<option value="${s.id}">${esc(s.nome)}</option>`).join("")}</select>
         </div>

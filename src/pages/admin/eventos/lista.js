@@ -86,7 +86,7 @@
         <div class="flex gap-2 flex-wrap" data-filter-group="ev-adm">${STATUS.map(([k, l], i) => `<button class="chip ${i === 0 ? "chip-active" : ""}" data-filter="${k}">${l}</button>`).join("")}</div>
         <div class="flex gap-2 items-center flex-wrap">
           <div class="search-box w-56"><span>${icon("search", "w-4 h-4 text-slate-400")}</span>
-            <input id="ev-busca" placeholder="Buscar título ou local..." maxlength="200" class="bg-transparent outline-none flex-1 text-sm text-slate-600 dark:text-slate-200"></div>
+            <input id="ev-busca" aria-label="Buscar eventos por título ou local" placeholder="Buscar título ou local..." maxlength="200" class="bg-transparent outline-none flex-1 text-sm text-slate-600 dark:text-slate-200"></div>
           <select id="ev-adm-cat" class="select-field" aria-label="Filtrar por categoria"><option value="">Categoria: todas</option></select>
         </div>
       </div>
