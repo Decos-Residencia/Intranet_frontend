@@ -78,5 +78,28 @@
     return { refilter: (f) => { filter = f; page = 1; render(); } };
   }
 
-  Object.assign(Lib, { wireFilters, wireList });
+  // Validação dos formulários no próprio código, com as mesmas mensagens em qualquer navegador: o Safari não
+  // aplica minlength em <textarea> e o servidor responderia com o nome interno do campo (D-011).
+  // Devolve null ou { campo, mensagem } do primeiro campo inválido (contrato em specs/006-correcoes-front/contracts).
+  function validarFormulario(form) {
+    const rotulo = (el) => {
+      const txt = (el.id && form.querySelector(`label[for="${CSS.escape(el.id)}"]`)?.textContent || el.getAttribute("aria-label") || el.name || "").trim();
+      return txt ? txt[0].toUpperCase() + txt.slice(1).toLowerCase() : "Campo";
+    };
+    const campos = [...form.querySelectorAll("input, select, textarea")].filter((el) => !el.disabled && el.type !== "hidden" && el.type !== "checkbox" && el.type !== "radio" && el.type !== "file");
+    for (const el of campos) {
+      const valor = (el.value || "").trim(), nome = rotulo(el);
+      let mensagem = "";
+      if (el.required && !valor) mensagem = `Preencha o campo ${nome}.`;
+      else if (valor && el.minLength > 0 && valor.length < el.minLength) mensagem = `${nome} precisa de pelo menos ${el.minLength} caracteres.`;
+      else if (el.maxLength > 0 && el.value.length > el.maxLength) mensagem = `${nome} pode ter no máximo ${el.maxLength} caracteres.`;
+      else if (valor && el.pattern && !new RegExp(`^(?:${el.pattern})$`).test(valor)) mensagem = `${nome}: ${el.title || "formato inválido."}`;
+      else if (valor && el.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) mensagem = `Informe um e-mail válido em ${nome}.`;
+      el.toggleAttribute("aria-invalid", !!mensagem);
+      if (mensagem) return { campo: el, mensagem };
+    }
+    return null;
+  }
+
+  Object.assign(Lib, { wireFilters, wireList, validarFormulario });
 })();

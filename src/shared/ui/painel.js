@@ -18,6 +18,8 @@
       <div class="panel-head"><h3 id="side-panel-title" class="font-extrabold text-slate-800 dark:text-slate-100">${title}</h3>
         <button type="button" data-action="close-panel" class="icon-btn w-9 h-9" aria-label="Fechar painel">${UI.icon("x","w-5 h-5")}</button></div>
       <div class="panel-content">${html}</div>`;
+    // Formulários de painel validam no próprio código (Lib.validarFormulario), igual em todos os navegadores.
+    p.querySelectorAll(".panel-content form[data-form]").forEach((f) => { f.noValidate = true; });
     cancelAnimationFrame(openFrame);
     openFrame = requestAnimationFrame(() => {
       p.classList.add("open");

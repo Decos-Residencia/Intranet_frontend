@@ -259,6 +259,8 @@
     };
     const handler = handlers[kind];
     if (!handler) return;
+    const invalido = Lib.validarFormulario(f);
+    if (invalido) { App.toast(invalido.mensagem); invalido.campo.focus(); return; }
     const btn = f.querySelector('button[type="submit"]');
     if (btn) btn.disabled = true;
     try {
